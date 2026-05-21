@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ATITC Attendance System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#6b8667;
+    padding:25px;
+}
+
+/* HEADER */
+
+.header{
+    background:#050b63;
+    color:white;
+    padding:30px;
+    border-radius:20px;
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:38px;
+}
+
+.header span{
+    color:#b7ffb7;
+}
+
+.header p{
+    margin-top:8px;
+}
+
+/* CONTROLS */
+
+.controls{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.box{
+    background:#eef3e9;
+    padding:18px;
+    border-radius:16px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#234226;
+}
+
+select,
+input,
+button{
+    width:240px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    outline:none;
+    font-size:15px;
+}
+
+button{
+    background:#c62828;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    border:none;
+}
+
+button:hover{
+    background:#a71d1d;
+}
+
+/* INFO */
+
+.info{
+    background:#eef3e9;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:20px;
+    font-weight:500;
+}
+
+/* TABLE */
+
+.table-box{
+    overflow:auto;
+    background:#eef3e9;
+    border-radius:18px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1800px;
+}
+
+th{
+    background:#174d1d;
+    color:white;
+    padding:14px;
+    border:1px solid #4f7d54;
+}
+
+td{
+    border:1px solid #d4d4d4;
+    text-align:center;
+    padding:10px;
+    background:#f7f8fc;
+}
+
+/* NAME */
+
+.name-col{
+    position:sticky;
+    left:0;
+    background:#061b70;
+    color:white;
+    min-width:220px;
+    text-align:left;
+    padding-left:15px;
+    z-index:5;
+    font-weight:600;
+}
+
+/* ATTENDANCE */
+
+.attendance{
+    cursor:pointer;
+    transition:0.2s;
+    min-width:42px;
+}
+
+.present{
+    background:#bfe5c0 !important;
+    color:#0f5c18;
+    font-weight:700;
+}
+
+.absent{
+    background:#ffcfcf !important;
+    color:#a30000;
+    font-weight:700;
+}
+
+.weekend{
+    background:#ffe3e3 !important;
+    color:#c62020;
+    font-weight:700;
+}
+
+/* SUMMARY */
+
+.summary{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#eef3e9;
+    padding:25px;
+    border-radius:18px;
+}
+
+.card h2{
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.card p{
+    font-size:30px;
+    font-weight:700;
+}
+
+/* FOOTER */
+
+.footer{
+    margin-top:25px;
+    text-align:center;
+    color:white;
+    font-size:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h1>
+        ATITC <span>ATTENDANCE MANAGMENT SYSTEM</span>
+    </h1>
+
+    <p>Smart Attendance Register</p>
+
+</div>
+
+<!-- CONTROLS -->
+
+<div class="controls">
+
+    <div class="box">
+
+        <label>Select Month</label>
+
+        <select id="monthSelect"></select>
+
+    </div>
+
+    <div class="box">
+
+        <label>Add Student</label>
+
+        <input
+            type="text"
+            id="studentInput"
+            placeholder="Enter name & press Enter"
+        >
+
+    </div>
+
+    <div class="box">
+
+        <label>Clear Data</label>
+
+        <button id="clearBtn">
+            Clear Month Data
+        </button>
+
+    </div>
+
+</div>
+
+<!-- INFO -->
+
+<div class="info">
+
+Click Cell → Press:
+<b>P</b> = Present |
+<b>A</b> = Absent |
+<b>Backspace</b> = Clear
+
+</div>
+
+<!-- TABLE -->
+
+<div class="table-box">
+
+<table>
+
+<thead>
+
+<tr id="tableHead">
+
+<th class="name-col">
+Student Name
+</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<!-- SUMMARY -->
+
+<div class="summary">
+
+<div class="card">
+
+<h2>Total Students</h2>
+
+<p id="studentCount">0</p>
+
+</div>
+
+<div class="card">
+
+<h2>Working Days</h2>
+
+<p id="workingDays">0</p>
+
+</div>
+
+</div>
+
+<div class="footer">
+Developed By Aman Rathore
+</div>
+
+<script>
+
+/* MONTHS */
+
+const months = [
+"January","February","March",
+"April","May","June",
+"July","August","September",
+"October","November","December"
+];
+
+/* ELEMENTS */
+
+const monthSelect =
+document.getElementById("monthSelect");
+
+const studentInput =
+document.getElementById("studentInput");
+
+const tableHead =
+document.getElementById("tableHead");
+
+const tableBody =
+document.getElementById("tableBody");
+
+const studentCount =
+document.getElementById("studentCount");
+
+const workingDays =
+document.getElementById("workingDays");
+
+const clearBtn =
+document.getElementById("clearBtn");
+
+/* DATE */
+
+let currentMonth =
+new Date().getMonth();
+
+let currentYear =
+new Date().getFullYear();
+
+/* SELECTED CELL */
+
+let selectedCell = null;
+
+/* MONTH OPTIONS */
+
+months.forEach((month,index)=>{
+
+    const option =
+    document.createElement("option");
+
+    option.value = index;
+
+    option.innerText =
+    month + " " + currentYear;
+
+    if(index === currentMonth){
+
+        option.selected = true;
+
+    }
+
+    monthSelect.appendChild(option);
+
+});
+
+/* STORAGE KEY */
+
+function getStorageKey(){
+
+    return `attendance_${currentYear}_${currentMonth}`;
+
+}
+
+/* DAYS */
+
+function getDaysInMonth(month,year){
+
+    return new Date(
+        year,
+        month + 1,
+        0
+    ).getDate();
+
+}
+
+/* SAVE */
+
+function saveData(){
+
+    const rows = [];
+
+    document
+    .querySelectorAll("tbody tr")
+    .forEach(row=>{
+
+        const rowData = {
+            name:"",
+            attendance:[]
+        };
+
+        rowData.name =
+        row.querySelector(".name-col")
+        .innerText;
+
+        row
+        .querySelectorAll(".attendance")
+        .forEach(cell=>{
+
+            rowData.attendance.push(
+                cell.innerText
+            );
+
+        });
+
+        rows.push(rowData);
+
+    });
+
+    localStorage.setItem(
+        getStorageKey(),
+        JSON.stringify(rows)
+    );
+
+}
+
+/* LOAD */
+
+function loadData(){
+
+    const saved =
+    localStorage.getItem(
+        getStorageKey()
+    );
+
+    if(!saved) return;
+
+    const rows =
+    JSON.parse(saved);
+
+    rows.forEach(student=>{
+
+        createRow(
+            student.name,
+            student.attendance
+        );
+
+    });
+
+}
+
+/* GENERATE TABLE */
+
+function generateTable(){
+
+    tableHead.innerHTML = `
+    <th class="name-col">
+    Student Name
+    </th>
+    `;
+
+    tableBody.innerHTML = "";
+
+    const totalDays =
+    getDaysInMonth(
+        currentMonth,
+        currentYear
+    );
+
+    let workDays = 0;
+
+    for(let day=1;
+        day<=totalDays;
+        day++){
+
+        const th =
+        document.createElement("th");
+
+        th.innerText = day;
+
+        const date =
+        new Date(
+            currentYear,
+            currentMonth,
+            day
+        );
+
+        if(
+            date.getDay() === 0 ||
+            date.getDay() === 6
+        ){
+
+            th.classList.add(
+                "weekend"
+            );
+
+        }
+
+        else{
+
+            workDays++;
+
+        }
+
+        tableHead.appendChild(th);
+
+    }
+
+    /* PRESENT */
+
+    const presentHead =
+    document.createElement("th");
+
+    presentHead.innerText =
+    "Present";
+
+    tableHead.appendChild(presentHead);
+
+    /* PERCENT */
+
+    const percentHead =
+    document.createElement("th");
+
+    percentHead.innerText =
+    "Attendance %";
+
+    tableHead.appendChild(percentHead);
+
+    workingDays.innerText =
+    workDays;
+
+    loadData();
+
+    updateCount();
+
+}
+
+/* CREATE ROW */
+
+function createRow(name,data=[]){
+
+    const tr =
+    document.createElement("tr");
+
+    /* NAME */
+
+    const nameTd =
+    document.createElement("td");
+
+    nameTd.className =
+    "name-col";
+
+    nameTd.innerText = name;
+
+    tr.appendChild(nameTd);
+
+    const totalDays =
+    getDaysInMonth(
+        currentMonth,
+        currentYear
+    );
+
+    for(let day=1;
+        day<=totalDays;
+        day++){
+
+        const td =
+        document.createElement("td");
+
+        const date =
+        new Date(
+            currentYear,
+            currentMonth,
+            day
+        );
+
+        /* WEEKEND */
+
+        if(
+            date.getDay() === 0 ||
+            date.getDay() === 6
+        ){
+
+            td.innerText = "H";
+
+            td.classList.add(
+                "weekend"
+            );
+
+        }
+
+        else{
+
+            td.classList.add(
+                "attendance"
+            );
+
+            /* OLD DATA */
+
+            if(data[day-1]){
+
+                td.innerText =
+                data[day-1];
+
+                if(
+                    data[day-1] === "P"
+                ){
+
+                    td.classList.add(
+                        "present"
+                    );
+
+                }
+
+                else if(
+                    data[day-1] === "A"
+                ){
+
+                    td.classList.add(
+                        "absent"
+                    );
+
+                }
+
+            }
+
+            /* SELECT CELL */
+
+            td.addEventListener(
+            "click",
+            ()=>{
+
+                document
+                .querySelectorAll(
+                ".attendance"
+                )
+                .forEach(c=>{
+
+                    c.style.outline =
+                    "none";
+
+                });
+
+                selectedCell = td;
+
+                td.style.outline =
+                "3px solid black";
+
+            });
+
+        }
+
+        tr.appendChild(td);
+
+    }
+
+    /* PRESENT COUNT */
+
+    const presentTd =
+    document.createElement("td");
+
+    presentTd.className =
+    "presentCount";
+
+    presentTd.innerText = "0";
+
+    tr.appendChild(presentTd);
+
+    /* PERCENT */
+
+    const percentTd =
+    document.createElement("td");
+
+    percentTd.className =
+    "percent";
+
+    percentTd.innerText = "0%";
+
+    tr.appendChild(percentTd);
+
+    tableBody.appendChild(tr);
+
+    updateRow(tr);
+
+}
+
+/* KEYBOARD CONTROL */
+
+document.addEventListener(
+"keydown",
+function(e){
+
+    if(!selectedCell) return;
+
+    if(
+        e.key === "P" ||
+        e.key === "p"
+    ){
+
+        selectedCell.innerText = "P";
+
+    }
+
+    else if(
+        e.key === "A" ||
+        e.key === "a"
+    ){
+
+        selectedCell.innerText = "A";
+
+    }
+
+    else if(
+        e.key === "Backspace"
+    ){
+
+        selectedCell.innerText = "";
+
+    }
+
+    else{
+
+        return;
+
+    }
+
+    selectedCell.classList.remove(
+        "present",
+        "absent"
+    );
+
+    if(
+        selectedCell.innerText === "P"
+    ){
+
+        selectedCell.classList.add(
+            "present"
+        );
+
+    }
+
+    if(
+        selectedCell.innerText === "A"
+    ){
+
+        selectedCell.classList.add(
+            "absent"
+        );
+
+    }
+
+    const row =
+    selectedCell.parentElement;
+
+    updateRow(row);
+
+    saveData();
+
+});
+
+/* UPDATE ROW */
+
+function updateRow(row){
+
+    const cells =
+    row.querySelectorAll(".attendance");
+
+    let total = 0;
+
+    let present = 0;
+
+    cells.forEach(cell=>{
+
+        if(
+            cell.innerText === "P" ||
+            cell.innerText === "A"
+        ){
+
+            total++;
+
+        }
+
+        if(
+            cell.innerText === "P"
+        ){
+
+            present++;
+
+        }
+
+    });
+
+    row.querySelector(
+        ".presentCount"
+    ).innerText = present;
+
+    let percent = 0;
+
+    if(total > 0){
+
+        percent =
+        (
+            (present / total) * 100
+        ).toFixed(1);
+
+    }
+
+    row.querySelector(
+        ".percent"
+    ).innerText =
+    percent + "%";
+
+}
+
+/* STUDENT COUNT */
+
+function updateCount(){
+
+    studentCount.innerText =
+    tableBody
+    .querySelectorAll("tr")
+    .length;
+
+}
+
+/* MONTH CHANGE */
+
+monthSelect.addEventListener(
+"change",
+()=>{
+
+    currentMonth =
+    parseInt(
+        monthSelect.value
+    );
+
+    generateTable();
+
+});
+
+/* ADD STUDENT */
+
+studentInput.addEventListener(
+"keypress",
+function(e){
+
+    if(e.key === "Enter"){
+
+        const name =
+        studentInput.value.trim();
+
+        if(name === "") return;
+
+        createRow(name);
+
+        studentInput.value = "";
+
+        updateCount();
+
+        saveData();
+
+    }
+
+});
+
+/* CLEAR MONTH */
+
+clearBtn.addEventListener(
+"click",
+()=>{
+
+    const confirmDelete =
+    confirm(
+    "Delete this month's attendance?"
+    );
+
+    if(!confirmDelete) return;
+
+    localStorage.removeItem(
+        getStorageKey()
+    );
+
+    generateTable();
+
+});
+
+/* START */
+
+generateTable();
+
+</script>
+
+</body>
+</html>	
